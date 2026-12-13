@@ -15,6 +15,7 @@ function loadWorkspace(search: string) {
       >,
   );
 }
+const InitialWorkspace = loadWorkspace("");
 class Boundary extends Component<
   { children: React.ReactNode; retry: () => void },
   { failed: boolean }
@@ -40,7 +41,7 @@ function FileViewer(p: Props) {
   const [entry] = useState(p.entry);
   const guard = useRef<null | (() => boolean)>(null);
   const [{ Workspace, key }, setWorkspace] = useState(() => ({
-    Workspace: loadWorkspace(""),
+    Workspace: InitialWorkspace,
     key: 0,
   }));
   function retry() {
