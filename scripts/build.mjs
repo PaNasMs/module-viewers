@@ -46,7 +46,12 @@ const a = await build({
 });
 const b = await build({
   ...opts,
-  entryPoints: ["frontend/workspace.tsx"],
+  entryPoints: {
+    workspace: "frontend/workspace.tsx",
+    "chunks/editor": "frontend/editor.tsx",
+    "chunks/office": "frontend/office.tsx",
+    "chunks/documents": "frontend/documents.tsx",
+  },
   outdir: out,
   format: "esm",
   splitting: true,

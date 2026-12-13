@@ -1,20 +1,37 @@
-import { Icon, Button } from "@panasms/ui";
-import { mdiArrowLeft, mdiDownloadOutline } from "@mdi/js";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { content, read } from "./io";
-import { kind, type Props } from "./types";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { read } from "./io";
+import { asset, kind, type Props } from "./types";
 import { t } from "./strings";
 import { ImageView } from "./image";
-const Editor = lazy(() => import("./editor"));
-const Office = lazy(() => import("./office"));
-const Documents = lazy(() => import("./documents"));
-export default function Workspace(p: Props) {
+const search = new URL(import.meta.url).search;
+const Editor = lazy(
+  () =>
+    import(asset + "chunks/editor.js" + search) as Promise<
+      typeof import("./editor")
+    >,
+);
+const Office = lazy(
+  () =>
+    import(asset + "chunks/office.js" + search) as Promise<
+      typeof import("./office")
+    >,
+);
+const Documents = lazy(
+  () =>
+    import(asset + "chunks/documents.js" + search) as Promise<
+      typeof import("./documents")
+    >,
+);
+export default function Workspace({
+  guard,
+  ...p
+}: Props & { guard: React.RefObject<null | (() => boolean)> }) {
   const [entry] = useState(p.entry),
     k = kind(entry.name);
   const [blob, B] = useState<Blob>(),
     [error, E] = useState(""),
     [retry, R] = useState(0);
-  const guard = useRef<null | (() => boolean)>(null);
+
   useEffect(() => {
     const c = new AbortController();
     E("");
@@ -29,32 +46,7 @@ export default function Workspace(p: Props) {
     return () => c.abort();
   }, [entry, k, retry]);
   return (
-    <section className="vw panel">
-      <header className="vw-header">
-        <Button
-          className="vw-header-action"
-          title={t("back")}
-          aria-label={t("back")}
-          type="button"
-          onClick={() => {
-            if (!guard.current || guard.current()) p.close();
-          }}
-        >
-          <Icon path={mdiArrowLeft} size={20} />
-          <span>{t("folder")}</span>
-        </Button>
-        <h1>{entry.name}</h1>
-        <a
-          className="button vw-header-action"
-          data-tooltip={t("download")}
-          aria-label={t("download")}
-          href={content(entry)}
-          download={entry.name}
-        >
-          <Icon path={mdiDownloadOutline} size={20} />
-          <span>{t("get")}</span>
-        </a>
-      </header>
+    <>
       {k === "image" ? (
         <ImageView
           {...p}
@@ -80,6 +72,6 @@ export default function Workspace(p: Props) {
           )}
         </Suspense>
       )}
-    </section>
+    </>
   );
 }
